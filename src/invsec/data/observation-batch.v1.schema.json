@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:invsec:observation-batch:v1",
+  "title": "InvSec observation batch v1",
+  "description": "Pilot contract. The run is addressed in the authenticated request path.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "batch_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/observation"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "batch_index",
+    "observations"
+  ],
+  "$defs": {
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "topic_id": {
+          "enum": [
+            "transport-security",
+            "dns-hygiene"
+          ]
+        },
+        "control_id": {
+          "enum": [
+            "cf.tls.mode",
+            "dns.azure.origin-reference"
+          ]
+        },
+        "control_version": {
+          "const": "1.0.0"
+        },
+        "asset_ref": {
+          "type": "string",
+          "pattern": "^asset_[0-9a-f]{32}$"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "result": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN",
+            "NOT_RUN"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "facts": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "topic_id",
+        "control_id",
+        "control_version",
+        "asset_ref",
+        "observed_at",
+        "result",
+        "reason"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "control_id": {
+                "const": "cf.tls.mode"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "topic_id": {
+                "const": "transport-security"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "topic_id": {
+                "const": "dns-hygiene"
+              }
+            }
+          }
+        }
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "result": {
+              "const": "UNKNOWN"
+            },
+            "reason": {
+              "enum": [
+                "ACCESS_DENIED",
+                "COLLECTION_ERROR",
+                "SCOPE_INCOMPLETE",
+                "UNRECOGNIZED_VALUE"
+              ]
+            }
+          },
+          "not": {
+            "required": [
+              "facts"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "result": {
+              "const": "NOT_RUN"
+            },
+            "reason": {
+              "enum": [
+                "CHECK_UNAVAILABLE",
+                "OUT_OF_SCOPE"
+              ]
+            }
+          },
+          "not": {
+            "required": [
+              "facts"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "control_id": {
+              "const": "cf.tls.mode"
+            },
+            "result": {
+              "const": "PASS"
+            },
+            "reason": {
+              "const": "EVALUATED"
+            },
+            "facts": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/tlsFacts"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "observed_mode": {
+                      "const": "strict"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "facts"
+          ]
+        },
+        {
+          "properties": {
+            "control_id": {
+              "const": "cf.tls.mode"
+            },
+            "result": {
+              "const": "FAIL"
+            },
+            "reason": {
+              "const": "EVALUATED"
+            },
+            "facts": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/tlsFacts"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "observed_mode": {
+                      "enum": [
+                        "off",
+                        "flexible",
+                        "full"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "facts"
+          ]
+        },
+        {
+          "properties": {
+            "control_id": {
+              "const": "dns.azure.origin-reference"
+            },
+            "result": {
+              "const": "PASS"
+            },
+            "reason": {
+              "const": "EVALUATED"
+            },
+            "facts": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/dnsFacts"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "target_state": {
+                      "const": "present"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "facts"
+          ]
+        },
+        {
+          "properties": {
+            "control_id": {
+              "const": "dns.azure.origin-reference"
+            },
+            "result": {
+              "const": "FAIL"
+            },
+            "reason": {
+              "const": "EVALUATED"
+            },
+            "facts": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/dnsFacts"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "target_state": {
+                      "const": "unmatched"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "facts"
+          ]
+        }
+      ]
+    },
+    "tlsFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expected_mode": {
+          "const": "strict"
+        },
+        "observed_mode": {
+          "enum": [
+            "off",
+            "flexible",
+            "full",
+            "strict"
+          ]
+        }
+      },
+      "required": [
+        "expected_mode",
+        "observed_mode"
+      ]
+    },
+    "dnsFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inventory_coverage": {
+          "const": "complete"
+        },
+        "target_state": {
+          "enum": [
+            "present",
+            "unmatched"
+          ]
+        }
+      },
+      "required": [
+        "inventory_coverage",
+        "target_state"
+      ]
+    }
+  }
+}

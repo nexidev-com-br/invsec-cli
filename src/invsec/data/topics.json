@@ -1,0 +1,35 @@
+{
+  "catalog_version": 1,
+  "topics": [
+    {
+      "id": "transport-security",
+      "titles": {
+        "pt-BR": "TLS e HTTPS",
+        "en": "TLS and HTTPS",
+        "es": "TLS y HTTPS"
+      },
+      "controls": [
+        {
+          "id": "cf.tls.mode",
+          "version": "1.0.0",
+          "implementation": "planned"
+        }
+      ]
+    },
+    {
+      "id": "dns-hygiene",
+      "titles": {
+        "pt-BR": "Registros DNS órfãos",
+        "en": "Orphaned DNS records",
+        "es": "Registros DNS huérfanos"
+      },
+      "controls": [
+        {
+          "id": "dns.azure.origin-reference",
+          "version": "1.0.0",
+          "implementation": "planned"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "batch_index": 0,
+  "observations": [
+    {
+      "topic_id": "transport-security",
+      "control_id": "cf.tls.mode",
+      "control_version": "1.0.0",
+      "asset_ref": "asset_00000000000000000000000000000001",
+      "observed_at": "2026-12-01T12:00:00Z",
+      "result": "FAIL",
+      "reason": "EVALUATED",
+      "facts": {
+        "expected_mode": "strict",
+        "observed_mode": "full"
+      }
+    },
+    {
+      "topic_id": "dns-hygiene",
+      "control_id": "dns.azure.origin-reference",
+      "control_version": "1.0.0",
+      "asset_ref": "asset_00000000000000000000000000000002",
+      "observed_at": "2026-12-01T12:00:03Z",
+      "result": "UNKNOWN",
+      "reason": "SCOPE_INCOMPLETE"
+    }
+  ]
+}
